@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 2,
+  "requires": [
+    "response-conditions",
+    "scoped-delete"
+  ],
+  "permissions": {
+    "network": [
+      "config.baseUrl"
+    ],
+    "readSelectedFile": true,
+    "allowInsecureHttp": true,
+    "deleteUploadedFile": true
+  },
+  "config": [
+    {
+      "key": "baseUrl",
+      "label": "图床地址",
+      "type": "text",
+      "role": "endpoint",
+      "required": true,
+      "hint": "OneImg 站点地址，例如 https://img.example.com；即部署时的 APP_URL，末尾不要加 /api"
+    },
+    {
+      "key": "token",
+      "label": "API Token",
+      "type": "secret",
+      "role": "token",
+      "required": true,
+      "hint": "后台「设置 → API」页签生成，以 oi_ 开头；需要 upload:write 权限，删除还需 image:delete"
+    }
+  ],
+  "upload": {
+    "method": "POST",
+    "url": "${normalizeBaseUrl(config.baseUrl)}/api/upload/images",
+    "headers": {
+      "Accept": "application/json",
+      "Authorization": "Bearer ${config.token}",
+      "User-Agent": "Picora-OneImg/1.0.0-beta.1"
+    },
+    "body": {
+      "type": "multipart",
+      "fileField": "file"
+    },
+    "response": {
+      "url": "data.files[0].url",
+      "thumbnail": "data.files[0].thumbnail_url",
+      "deleteKey": "data.files[0].id",
+      "successStatuses": [
+        200
+      ],
+      "success": {
+        "path": "data.files[0].success",
+        "equals": true
+      },
+      "errorMessage": "data.files[0].message",
+      "errorCode": "data.files[0].error_code"
+    },
+    "followRedirects": false,
+    "timeoutSeconds": 120,
+    "errors": {
+      "401": "API Token 无效、已过期，或后台未开启 API。请在「设置 → API」重新生成并填写。",
+      "403": "Token 没有上传权限（缺少 upload:write），或游客身份无效。",
+      "413": "图片超过服务器上传限制，请缩小图片后重试。",
+      "429": "服务器正在处理其他上传，请稍后重试。",
+      "503": "图片处理繁忙，请稍后重试。",
+      "502": "图床网关异常，请稍后重试。",
+      "504": "图床响应超时，请稍后重试或换更小的图片。"
+    }
+  },
+  "delete": {
+    "method": "DELETE",
+    "url": "${normalizeBaseUrl(config.baseUrl)}/api/images/${upload.deleteKey}",
+    "headers": {
+      "Accept": "application/json",
+      "Authorization": "Bearer ${config.token}",
+      "User-Agent": "Picora-OneImg/1.0.0-beta.1"
+    },
+    "response": {
+      "successStatuses": [
+        200
+      ],
+      "success": {
+        "path": "code",
+        "equals": 200
+      },
+      "errorMessage": "message",
+      "errorCode": "code"
+    },
+    "followRedirects": false,
+    "timeoutSeconds": 60,
+    "errors": {
+      "401": "API Token 无效、已过期，或后台未开启 API。",
+      "403": "Token 没有删除权限（缺少 image:delete），或无权删除这张图片。v4.0.2 及更早生成的 Token 需重新生成。",
+      "404": "图片不存在或已被删除。"
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "packageVersion": 1,
+  "runtime": "http-v2",
+  "entry": "uploader.json",
+  "id": "io.github.alnitak44.picora.oneimg",
+  "name": "初春图床 OneImg",
+  "version": "1.0.0-beta.1",
+  "description": "连接自托管图床 OneImg（初春图床），用 API Token 上传，支持单张图片云端删除。",
+  "author": "alnitak44",
+  "homepage": "https://github.com/onexru/oneimg",
+  "repository": "https://github.com/alnitak44/picora-plugin-oneimg",
+  "icon": "assets/icon.svg",
+  "mark": "OI",
+  "color": "#00ADD8"
+}
